@@ -5,6 +5,8 @@ Vanilla JS + hand-written CSS, no build, no backend, no API keys. Data from
 Open-Meteo (forecast, air quality, ensemble, geocoding) + BigDataCloud
 (reverse geocode). README.md is the user-facing spec — read it before features.
 
+Planning documents are kept outside this repo. If they are available in the session, follow them; never copy personal data here.
+
 ## Priority #1: the live app works and people use it daily
 
 `ivanovp.site` is in real daily use (installed as a PWA on phones). Keeping it
@@ -15,7 +17,7 @@ working beats any new feature, refactor or cleanup.
 - Prefer small, reversible changes. No big-bang rewrites; refactors go in steps,
   each verified on its own.
 - Nothing reaches `main` unverified: `/smoke-test` (phones + desktop) before
-  proposing a commit, `/release` before a push.
+  proposing a commit, `/release` before a release.
 - If something could break for existing users (saved location, installed PWA,
   stale cached JS/CSS), call it out first — see "Ask first" #3.
 - A regression on the live site is the top priority: fix or revert first,
@@ -36,6 +38,21 @@ working beats any new feature, refactor or cleanup.
 - **README stays in sync.** Feature, data source, threshold or limitation
   changes → update the matching README section in the same change.
 
+## Branches
+
+| Branch | From | Merges into | Purpose |
+| :-- | :-- | :-- | :-- |
+| `main` | — | — | Production: GitHub Pages serves it at `ivanovp.site`. Only release and hotfix merges. |
+| `develop` | `main` | — | Integration; the base for PRs. |
+| `feature/<name>` | `develop` | `develop` | One feature, fix or docs change per branch. |
+| `hotfix/<name>` | `main` | `main` and `develop` | Urgent fix to production. |
+| `experiment/<name>` | `develop` | never | Trying uncertain ideas; no PR. |
+
+- Never commit directly to `main` or `develop`.
+- `main` is the user's only: never push to it, open a PR into it or merge into it.
+- Open PRs only into `develop`, and only after the user has tested the work. The user reviews and merges.
+- Never force-push and never use `--no-verify` (deny rules in `.claude/settings.json`).
+
 ## Ask first (always)
 
 Three things are the user's call, never yours. Ask, wait for the answer, then act.
@@ -44,10 +61,9 @@ Three things are the user's call, never yours. Ask, wait for the answer, then ac
    finished task. When the work is done: show what changed (files + a short summary),
    propose a commit message (subject ≤ 60 chars, imperative, body = what & why) and
    ask. Commit only when the user says so in that message ("commit", "къмитни");
-   push only when they also say push. One approval = one commit, it does not carry
-   over to the next change. Pushing `main` deploys to Pages, so say that when asking.
-   `git push` is also denied in `.claude/settings.json`: if the user asks for a
-   push, say so and let them run it (or remove the deny), don't work around it.
+   push only when they also say push, and only your own `feature/*`, `hotfix/*` or
+   `experiment/*` branch. One approval = one commit, it does not carry over to the
+   next change.
 2. **When unsure.** Unclear request, two reasonable ways to do it, a product or
    wording decision, or something in the existing code that looks wrong → ask one
    short question with your recommendation first. Don't guess and don't build
@@ -78,8 +94,7 @@ the user's own uncommitted work; leave unrelated changes alone and never revert 
 - Report honestly: what changed (file + section), what was verified and how, what
   was NOT verified. Never claim a check you didn't run.
 - Phones first: check UI at 360, 375 (short, 375×667), 390 and 393 px and on desktop
-  ≥ 768 px. Real devices in use include iPhone SE, iPhone 13, Redmi Note 8 Pro,
-  Honor 600 Smart.
+  ≥ 768 px.
 - The repo is public: no secrets, personal data or private screenshots in it.
 
 ## app.js map
