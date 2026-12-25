@@ -27,20 +27,9 @@ jobs:
         run: |
           node --check app.js
           node -e "JSON.parse(require('fs').readFileSync('manifest.json', 'utf8'))"
-      # Same rule as in CLAUDE.md: one number on both tags, higher than the live one when either file changed.
-      - name: The ?v= numbers are right
+      # The release (pages.yml) replaces ?v=dev with its number, so that phones take the new files at once.
+      - name: Both tags have ?v=dev
         run: |
-          number() { grep -o "$1?v=[0-9]*" | cut -d= -f2; }
-          css=$(number 'styles\.css' < index.html)
-          js=$(number 'app\.js' < index.html)
-          if [ -z "$js" ] || [ "$css" != "$js" ]; then
-            echo "::error file=index.html::styles.css has v=$css and app.js has v=$js. Both need the same number."
-            exit 1
-          fi
-          git fetch --quiet --depth=1 origin main
-          live=$(git show FETCH_HEAD:index.html | number 'app\.js')
-          if ! git diff --quiet FETCH_HEAD -- app.js styles.css && [ "$js" -le "$live" ]; then
-            echo "::error file=index.html::app.js or styles.css changed, so ?v= has to be higher than $live."
-            exit 1
-          fi
-          echo "v=$js, live v=$live"
+          for file in 'styles\.css' 'app\.js'; do
+            grep -q "$file?v=dev\"" index.html || { echo "::error file=index.html::$file needs ?v=dev, the release puts the number in."; exit 1; }
+          done

@@ -18,7 +18,7 @@ what was and wasn't exercised.
 ## Checks (desktop width first, then `resize_window` preset `mobile`, reload)
 
 1. **Load**: no errors in `read_console_messages` (onlyErrors). Network: forecast
-   + air-quality requests return 200. Note: `index.html` `?v=` matches on both tags.
+   + air-quality requests return 200. Note: both tags in `index.html` have `?v=dev`.
 2. **Search**: type `Sofia` → dropdown with options; ↓/Enter selects; weather renders.
    Then an ambiguous name (`Dimitrovgrad`) shows several countries.
 3. **Main screen**: hero temp/condition/H-L, background photo + `data-bg-dark`

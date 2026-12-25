@@ -33,7 +33,7 @@ Skip the wait only if the user already gave a precise spec or said "just do it".
 
 ## 3. Close out
 
-1. Bump `?v=` on both tags in `index.html` (same number) if `app.js`/`styles.css` changed.
+1. Leave `?v=dev` in `index.html` as it is: the release puts the number in.
 2. Update README (Highlights / Detail popups / Data sources / thresholds / Known limits) as needed.
 3. Run `/smoke-test`, focused on the changed area.
 4. Report: what changed (file + section), what was verified, what was not,
