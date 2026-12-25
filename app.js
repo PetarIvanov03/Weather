@@ -82,6 +82,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 olive_pollen: 'Olive',
                 ragweed_pollen: 'Ragweed',
             },
+            report: 'Report a problem',
             attribution: {
                 weather: 'Weather data by',
                 openMeteo: 'Open-Meteo.com',
@@ -1662,17 +1663,27 @@ document.addEventListener('DOMContentLoaded', () => {
     const OPEN_METEO_URL = 'https://open-meteo.com/';
     const CAMS_URL = 'https://atmosphere.copernicus.eu/';   // Copernicus Atmosphere Monitoring Service
 
+    // The page where people report a problem in any of the apps (repo `portfolio`). It shows everything it
+    // gets from the address: the app, its version (the ?v= of this file) and the screen.
+    const reportHtml = (screen) => {
+        const version = new URL(document.querySelector('script[src*="app.js"]').src).searchParams.get('v') || '';
+        const page = navigator.language.startsWith('bg') ? 'report/' : 'report/en/';
+        const query = new URLSearchParams({ app: 'weather', v: version, s: screen });
+        return `<a class="detail-report t-cap" href="https://petarivanov03.github.io/portfolio/${page}?${String(query).replace(/&/g, '&amp;')}" target="_blank" rel="noopener">${TXT.detail.report}</a>`;
+    };
+
     // Bottom-of-popup credit line. The CAMS half only appears when this
     // hour/day actually has real air-quality or pollen content on screen —
     // not just the muted "forecast covers ~4-5 days" fallback line.
-    const attributionHtml = (hasCams) => {
+    const attributionHtml = (hasCams, screen) => {
         const A = TXT.detail.attribution;
         const openMeteoLink = `<a href="${OPEN_METEO_URL}" target="_blank" rel="noopener">${A.openMeteo}</a>`;
         const camsLink = `<a href="${CAMS_URL}" target="_blank" rel="noopener">${A.cams}</a>`;
         return `<div class="detail-attribution t-cap">`
             + `${A.weather} ${openMeteoLink}`
             + `${hasCams ? ` · ${A.airQuality} ${camsLink} ${A.viaOpenMeteo}` : ''}`
-            + `</div>`;
+            + `</div>`
+            + reportHtml(screen);
     };
 
     /* ---------- hour tiles ----------
@@ -2253,7 +2264,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     ${pollenSection(i)}
                 </div>
             </div>
-            ${attributionHtml(hasCams)}
+            ${attributionHtml(hasCams, 'Hour')}
         `;
 
         mountChartTabs(bodyEl.querySelector('.detail-chart-host'), {
@@ -2354,7 +2365,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     ${dayPollenSection(d, agg)}
                 </div>
             </div>
-            ${attributionHtml(hasCams)}
+            ${attributionHtml(hasCams, 'Day')}
         `;
 
         mountChartTabs(bodyEl.querySelector('.detail-chart-host'), {
@@ -2422,7 +2433,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>`;
         }).join('');
 
-        bodyEl.innerHTML = `<div class="past-list" role="list">${rows}</div>${attributionHtml(false)}`;
+        bodyEl.innerHTML = `<div class="past-list" role="list">${rows}</div>${attributionHtml(false, 'Past 7 days')}`;
     };
 
     // preserveScroll keeps the reading position when the body is re-rendered
