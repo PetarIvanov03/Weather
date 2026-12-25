@@ -1,4 +1,4 @@
-# CLAUDE.md
+# Weather
 
 Static single-page weather app on GitHub Pages (`ivanovp.site`, see `CNAME`).
 Vanilla JS + hand-written CSS, no build, no backend, no API keys. Data from
@@ -37,65 +37,6 @@ working beats any new feature, refactor or cleanup.
   always revalidates; without the bump new HTML pairs with stale JS/CSS.
 - **README stays in sync.** Feature, data source, threshold or limitation
   changes → update the matching README section in the same change.
-
-## Branches
-
-| Branch | From | Merges into | Purpose |
-| :-- | :-- | :-- | :-- |
-| `main` | — | — | Production: GitHub Pages serves it at `ivanovp.site`. Only release and hotfix merges. |
-| `develop` | `main` | — | Integration; the base for PRs. |
-| `feature/<name>` | `develop` | `develop` | One feature, fix or docs change per branch. |
-| `hotfix/<name>` | `main` | `main` and `develop` | Urgent fix to production. |
-| `experiment/<name>` | `develop` | never | Trying uncertain ideas; no PR. |
-
-- Never commit directly to `main` or `develop`.
-- `main` is the user's only: never push to it, open a PR into it or merge into it.
-- Open PRs only into `develop`, and only after the user has tested the work. The user reviews and merges.
-- Never force-push and never use `--no-verify` (deny rules in `.claude/settings.json`).
-
-## Ask first (always)
-
-Three things are the user's call, never yours. Ask, wait for the answer, then act.
-
-1. **Commit and push.** Never commit or push on your own, not even at the end of a
-   finished task. When the work is done: show what changed (files + a short summary),
-   propose a commit message (subject ≤ 60 chars, imperative, body = what & why) and
-   ask. Commit only when the user says so in that message ("commit", "къмитни");
-   push only when they also say push, and only your own `feature/*`, `hotfix/*` or
-   `experiment/*` branch. One approval = one commit, it does not carry over to the
-   next change.
-2. **When unsure.** Unclear request, two reasonable ways to do it, a product or
-   wording decision, or something in the existing code that looks wrong → ask one
-   short question with your recommendation first. Don't guess and don't build
-   both. Pure implementation details you can decide from the code: decide, and
-   mention them in the report.
-3. **Breaking changes.** Anything that changes what existing users already have:
-   - `localStorage['weatherLastLocation']` key or schema (`v: 1`): a change needs
-     a migration that reads the old shape;
-   - URLs: domain/`CNAME`, file names, `manifest.json` (`start_url`, `scope`, name,
-     icons) — an installed PWA keeps the old ones;
-   - removing or renaming a feature, changing units, defaults or how a value is computed;
-   - a new data host, third-party script or font, or anything in "Hard rules".
-   Say what breaks for whom and how you'd migrate, then wait.
-
-Staging and showing diffs is fine. Before editing, check `git status`: there may be
-the user's own uncommitted work; leave unrelated changes alone and never revert them.
-
-## Working with the user
-
-- Reply in the user's language (Bulgarian); code, comments, commits and docs in English
-  (except `RELEASE_NOTES.md`, which is Bulgarian).
-- **Docs:** `README.md` (everyone, English), `RELEASE_NOTES.md` (users, Bulgarian),
-  `CLAUDE.md`. For every change users will notice, add a dated entry at the top of
-  `RELEASE_NOTES.md` (`## 📅 <date>`, plain words, no tech terms) ending with a
-  "За Viber"-style code block ready to paste, app link last. Screenshots in
-  `docs/screenshots/` show only public city weather; refresh them after visible UI changes.
-- Short answers. Plan as a task list, then do it; for features use `/feature` (spec first).
-- Report honestly: what changed (file + section), what was verified and how, what
-  was NOT verified. Never claim a check you didn't run.
-- Phones first: check UI at 360, 375 (short, 375×667), 390 and 393 px and on desktop
-  ≥ 768 px.
-- The repo is public: no secrets, personal data or private screenshots in it.
 
 ## app.js map
 
@@ -151,7 +92,58 @@ banners (find by title, line numbers drift). In order:
 - **Mobile/iOS:** inputs stay ≥16px on touch (no zoom-on-focus); respect
   `env(safe-area-inset-*)`; bottom sheet on mobile, centered dialog ≥768px.
 
-## Running / verifying
+## Known quirks
+
+- No CSS framework. `styles.css` opens with an inlined subset of Tailwind
+  Preflight (the page was built on it); keep it first — layout depends on it
+  (`line-height: 1.5`, `svg { display: block }`, button/input resets, `p` margins).
+- `.gitignore` commits only `.claude/skills/`, `.claude/settings.json`,
+  `.claude/launch.json`; `settings.local.json` etc. stay private.
+
+## Branches
+
+| Branch | From | Merges into | Purpose |
+| :-- | :-- | :-- | :-- |
+| `main` | — | — | Production: GitHub Pages serves it at `ivanovp.site`. Only release and hotfix merges. |
+| `develop` | `main` | — | Integration; the base for PRs. |
+| `feature/<name>` | `develop` | `develop` | One feature, fix or docs change per branch. |
+| `hotfix/<name>` | `main` | `main` and `develop` | Urgent fix to production. |
+| `experiment/<name>` | `develop` | never | Trying uncertain ideas; no PR. |
+
+- Never commit directly to `main` or `develop`.
+- `main` is the user's only: never push to it, open a PR into it or merge into it.
+- Open PRs only into `develop`, and only after the user has tested the work. The user reviews and merges.
+- Never force-push and never use `--no-verify` (deny rules in `.claude/settings.json`).
+
+## Ask first (always)
+
+Three things are the user's call, never yours. Ask, wait for the answer, then act.
+
+1. **Commit and push.** Never commit or push on your own, not even at the end of a
+   finished task. When the work is done: show what changed (files + a short summary),
+   propose a commit message (subject ≤ 60 chars, imperative, body = what & why) and
+   ask. Commit only when the user says so in that message ("commit", "къмитни");
+   push only when they also say push, and only your own `feature/*`, `hotfix/*` or
+   `experiment/*` branch. One approval = one commit, it does not carry over to the
+   next change.
+2. **When unsure.** Unclear request, two reasonable ways to do it, a product or
+   wording decision, or something in the existing code that looks wrong → ask one
+   short question with your recommendation first. Don't guess and don't build
+   both. Pure implementation details you can decide from the code: decide, and
+   mention them in the report.
+3. **Breaking changes.** Anything that changes what existing users already have:
+   - `localStorage['weatherLastLocation']` key or schema (`v: 1`): a change needs
+     a migration that reads the old shape;
+   - URLs: domain/`CNAME`, file names, `manifest.json` (`start_url`, `scope`, name,
+     icons) — an installed PWA keeps the old ones;
+   - removing or renaming a feature, changing units, defaults or how a value is computed;
+   - a new data host, third-party script or font, or anything in "Hard rules".
+   Say what breaks for whom and how you'd migrate, then wait.
+
+Staging and showing diffs is fine. Before editing, check `git status`: there may be
+the user's own uncommitted work; leave unrelated changes alone and never revert them.
+
+## Checks
 
 No test suite. Verify in a browser:
 
@@ -165,10 +157,28 @@ Use `/smoke-test` for the standard check, `/release` before shipping.
 On every pull request GitHub checks the syntax of `app.js`, `manifest.json` and the `?v=` numbers
 (`.github/workflows/check.yml`). It does not open the page: the browser check stays yours.
 
-## Known quirks
+## Documentation
 
-- No CSS framework. `styles.css` opens with an inlined subset of Tailwind
-  Preflight (the page was built on it); keep it first — layout depends on it
-  (`line-height: 1.5`, `svg { display: block }`, button/input resets, `p` margins).
-- `.gitignore` commits only `.claude/skills/`, `.claude/settings.json`,
-  `.claude/launch.json`; `settings.local.json` etc. stay private.
+| File | For | Keep in sync when |
+| :-- | :-- | :-- |
+| `README.md` | everyone, English | a feature, data source, threshold, limit or setup step changes |
+| `RELEASE_NOTES.md` | the people who use it, Bulgarian | every change they will notice |
+| `CLAUDE.md` | Claude Code, English | architecture or rules change |
+
+- `RELEASE_NOTES.md`: a dated entry at the top (`## 📅 <date>`, plain words, no tech terms) ending with a
+  "За Viber"-style code block ready to paste, app link last.
+- The README has the same look in all the user's apps: centred header (icon, name, one bold line, badges), a note
+  with the link, pictures, then ✨ 🧱 🚀 🔁 📚 📁 🗺️ ⚠️ in this order; long text goes into `<details>`.
+- Pictures in `docs/screenshots/` show only public city weather, up to 200 KB each (WebP, phones 585 px wide);
+  refresh them after visible UI changes.
+
+## Working with the user
+
+- Reply in the user's language (Bulgarian); code, comments, commits and docs in English
+  (except `RELEASE_NOTES.md`, which is Bulgarian).
+- Short answers. Plan as a task list, then do it; for features use `/feature` (spec first).
+- Report honestly: what changed (file + section), what was verified and how, what
+  was NOT verified. Never claim a check you didn't run.
+- Phones first: check UI at 360, 375 (short, 375×667), 390 and 393 px and on desktop
+  ≥ 768 px.
+- The repo is public: no secrets, personal data or private screenshots in it.

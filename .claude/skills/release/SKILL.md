@@ -43,8 +43,8 @@ Report findings; fix only with the user's OK.
 
 ## 4. Docs
 
-README matches the shipped behaviour: Features, Detail popups, Data sources,
-threshold names, Known limitations. Meta/OG text in `index.html` and
+README matches the shipped behaviour: Highlights, Detail popups, Data sources,
+threshold names, Known limits. Meta/OG text in `index.html` and
 `manifest.json` still accurate if the feature set changed.
 
 ## 5. Smoke test
