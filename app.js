@@ -82,6 +82,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 olive_pollen: 'Olive',
                 ragweed_pollen: 'Ragweed',
             },
+            report: 'Report a problem',
             attribution: {
                 weather: 'Weather data by',
                 openMeteo: 'Open-Meteo.com',
@@ -728,6 +729,28 @@ document.addEventListener('DOMContentLoaded', () => {
         + 'uv_index_max,precipitation_sum,snowfall_sum,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant'
         + '&forecast_days=14&timezone=auto';
 
+    // Open-Meteo gives these for the hour that ENDS at the time label, while a
+    // card on screen stands for the hour that STARTS there. They are moved one
+    // row earlier once, on arrival, so everything that reads `hourly` finds
+    // them under the hour in which they fall.
+    const PRECEDING_HOUR_KEYS = ['precipitation', 'precipitation_probability', 'snowfall'];
+    const FALLING_CODES = [...RAIN_CODES, ...SNOW_CODES, ...THUNDER_CODES];
+
+    const alignPrecipitation = (data) => {
+        if (!data || !data.hourly) return data;
+        const nextRow = (arr) => [...arr.slice(1), null];   // nothing is known after the last hour
+        const hourly = { ...data.hourly };
+        PRECEDING_HOUR_KEYS.forEach((key) => { if (hourly[key]) hourly[key] = nextRow(hourly[key]); });
+        // The weather code is for the moment itself, unless something falls: then
+        // it is for the ended hour too, and the icon has to move with the chance.
+        if (hourly.weather_code) {
+            const codes = hourly.weather_code;
+            hourly.weather_code = nextRow(codes).map((next, i) =>
+                (next != null && (FALLING_CODES.includes(next) || FALLING_CODES.includes(codes[i]))) ? next : codes[i]);
+        }
+        return { ...data, hourly };
+    };
+
     const airQualityUrl = (lat, lon) => 'https://air-quality-api.open-meteo.com/v1/air-quality'
         + `?latitude=${lat}&longitude=${lon}`
         + '&hourly=european_aqi,alder_pollen,birch_pollen,grass_pollen,mugwort_pollen,olive_pollen,ragweed_pollen'
@@ -840,7 +863,7 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const response = await fetch(forecastUrl(lat, lon), { signal });
             if (!response.ok) throw new Error('Failed to fetch weather data.');
-            const data = await response.json();
+            const data = alignPrecipitation(await response.json());
 
             saveLastLocation(lat, lon, meta);
             const target = { lat, lon, meta };
@@ -873,7 +896,7 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const response = await fetch(forecastUrl(target.lat, target.lon));
             if (!response.ok) throw new Error('Failed to refresh weather data.');
-            const data = await response.json();
+            const data = alignPrecipitation(await response.json());
             if (lastCoords !== target) return;   // a newer location won the race
             // Same location: keep any already-cached ensemble rather than
             // discarding it (it is heavy and does not need a 10-minute refresh)
@@ -1640,17 +1663,27 @@ document.addEventListener('DOMContentLoaded', () => {
     const OPEN_METEO_URL = 'https://open-meteo.com/';
     const CAMS_URL = 'https://atmosphere.copernicus.eu/';   // Copernicus Atmosphere Monitoring Service
 
+    // The page where people report a problem in any of the apps (repo `portfolio`). It shows everything it
+    // gets from the address: the app, its version (the ?v= of this file) and the screen.
+    const reportHtml = (screen) => {
+        const version = new URL(document.querySelector('script[src*="app.js"]').src).searchParams.get('v') || '';
+        const page = navigator.language.startsWith('bg') ? 'report/' : 'report/en/';
+        const query = new URLSearchParams({ app: 'weather', v: version, s: screen });
+        return `<a class="detail-report t-cap" href="https://petarivanov03.github.io/portfolio/${page}?${String(query).replace(/&/g, '&amp;')}" target="_blank" rel="noopener">${TXT.detail.report}</a>`;
+    };
+
     // Bottom-of-popup credit line. The CAMS half only appears when this
     // hour/day actually has real air-quality or pollen content on screen —
     // not just the muted "forecast covers ~4-5 days" fallback line.
-    const attributionHtml = (hasCams) => {
+    const attributionHtml = (hasCams, screen) => {
         const A = TXT.detail.attribution;
         const openMeteoLink = `<a href="${OPEN_METEO_URL}" target="_blank" rel="noopener">${A.openMeteo}</a>`;
         const camsLink = `<a href="${CAMS_URL}" target="_blank" rel="noopener">${A.cams}</a>`;
         return `<div class="detail-attribution t-cap">`
             + `${A.weather} ${openMeteoLink}`
             + `${hasCams ? ` · ${A.airQuality} ${camsLink} ${A.viaOpenMeteo}` : ''}`
-            + `</div>`;
+            + `</div>`
+            + reportHtml(screen);
     };
 
     /* ---------- hour tiles ----------
@@ -1818,6 +1851,11 @@ document.addEventListener('DOMContentLoaded', () => {
             : `${formatHour(times[fromIndex])}–${formatHour(times[toIndex])}`;
     };
 
+    // A wet window lasts until its last hour is over: the hours 14, 15, 16 and
+    // 17 are "14:00–18:00". The very last hour is never wet (see
+    // alignPrecipitation), so there is always a next one to take the end from.
+    const formatWetWindow = (w) => formatHourRange(w.from, w.to === w.from ? w.to : w.to + 1);
+
     const formatDuration = (seconds) => {
         if (seconds == null) return DASH;
         const mins = Math.round(seconds / 60);
@@ -1952,7 +1990,7 @@ document.addEventListener('DOMContentLoaded', () => {
             extras.push(S.precipWindow(
                 isSnow ? S.snowWord : S.rainWord,
                 confident ? S.likelyWord : S.possibleWord,
-                formatHourRange(w.from, w.to),
+                formatWetWindow(w),
                 amount
             ));
         } else if (maxProb != null && maxProb >= SUMMARY_SMALL_CHANCE_PCT) {
@@ -2014,7 +2052,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const amount = isSnowDay && w.cm > 0 ? fmtOr(w.cm, 1, ' cm')
                 : w.mm > 0 ? fmtOr(w.mm, 1, ' mm')
                 : fmtOr(w.maxProb, 0, '%');
-            return `<div class="tile-row"><span class="t-cap">${formatHourRange(w.from, w.to)}</span><span class="t-cap-emph">${amount}</span></div>`;
+            return `<div class="tile-row"><span class="t-cap">${formatWetWindow(w)}</span><span class="t-cap-emph">${amount}</span></div>`;
         }).join('');
 
         const value = sum == null ? valueRowHtml(DASH)
@@ -2226,7 +2264,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     ${pollenSection(i)}
                 </div>
             </div>
-            ${attributionHtml(hasCams)}
+            ${attributionHtml(hasCams, 'Hour')}
         `;
 
         mountChartTabs(bodyEl.querySelector('.detail-chart-host'), {
@@ -2327,7 +2365,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     ${dayPollenSection(d, agg)}
                 </div>
             </div>
-            ${attributionHtml(hasCams)}
+            ${attributionHtml(hasCams, 'Day')}
         `;
 
         mountChartTabs(bodyEl.querySelector('.detail-chart-host'), {
@@ -2395,7 +2433,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>`;
         }).join('');
 
-        bodyEl.innerHTML = `<div class="past-list" role="list">${rows}</div>${attributionHtml(false)}`;
+        bodyEl.innerHTML = `<div class="past-list" role="list">${rows}</div>${attributionHtml(false, 'Past 7 days')}`;
     };
 
     // preserveScroll keeps the reading position when the body is re-rendered
