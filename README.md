@@ -99,6 +99,8 @@ Tapping an hour on the rail, a row in the 14-day list, or "Past 7 days" opens a 
 
 **Derived client-side**, not returned by any API: thunderstorm risk (CAPE + lifted index + weather code), the day summary, precipitation windows (merged runs of wet hours), the UV protection window, the visibility words, the sun-arc position, and ensemble spread → confidence level.
 
+**Rain under the right hour** — Open-Meteo gives precipitation, snowfall and their probability for the hour that *ended* at the time label. The app moves them one hour earlier when the forecast arrives (`alignPrecipitation`), so the 14:00 card shows what falls between 14:00 and 15:00, and a wet window of 14:00–18:00 ends at 18:00. The icon moves with them whenever something falls.
+
 **Tuning thresholds** — every cutoff is a named constant near the top of the "Detail popup content" / "Day popup" sections of `app.js`:
 - Thunderstorm risk: `THUNDER_CAPE_STEPS` / `THUNDER_LI_STEPS` (CAPE in J/kg, lifted index in °C; an explicit thunder `weather_code` floors it at "moderate")
 - Pollen bands: `POLLEN_LEVELS` (grains/m³ — rough, widely used thresholds, not a medical reference); listed from `POLLEN_NOTABLE_FROM`
