@@ -32,9 +32,10 @@ working beats any new feature, refactor or cleanup.
   `styles.css` (all styling). Don't split into modules/new files unless agreed.
 - **Scope discipline.** Change only what the task needs. No drive-by refactors,
   renames, reformatting, or "while I'm here" fixes — list them as suggestions instead.
-- **Every `app.js`/`styles.css` change → bump `?v=` on BOTH tags in `index.html`
-  to the same new number.** Pages CDN caches JS/CSS ~10 min, `index.html`
-  always revalidates; without the bump new HTML pairs with stale JS/CSS.
+- **`?v=dev` in `index.html` stays as it is.** The release (`.github/workflows/pages.yml`) replaces it with the number of
+  the version, so that new HTML never pairs with old JS/CSS from the CDN's cache.
+- The number of a version (`2026.12.1`) is given by `.github/version.mjs` after a merge into `main`, with a tag and a release.
+  Nobody types it, and that file is a copy, the same in all the apps: it is not changed here.
 - **README stays in sync.** Feature, data source, threshold or limitation
   changes → update the matching README section in the same change.
 
@@ -154,7 +155,7 @@ py -m http.server 8000     # Windows here: `python` is a Store stub, use `py`
 Open <http://localhost:8000> (geolocation needs localhost/HTTPS, not `file://`).
 Use `/smoke-test` for the standard check, `/release` before shipping.
 
-On every pull request GitHub checks the syntax of `app.js`, `manifest.json` and the `?v=` numbers
+On every pull request GitHub checks the syntax of `app.js`, `manifest.json` and that both tags have `?v=dev`
 (`.github/workflows/check.yml`). It does not open the page: the browser check stays yours.
 
 ## Documentation

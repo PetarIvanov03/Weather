@@ -10,7 +10,6 @@
 
 - [ ] `/smoke-test`: 360, 375 (short), 390, 393 px and a desktop width
 - [ ] With missing data and with a long city name
-- [ ] `?v=` raised on both tags, if `app.js` or `styles.css` changed
 - [ ] `README.md`, and `RELEASE_NOTES.md` if people will notice
 
 ## Not checked

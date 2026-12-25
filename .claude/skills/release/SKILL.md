@@ -1,6 +1,6 @@
 ---
 name: release
-description: Pre-release checklist for shipping the weather app to GitHub Pages — review the pending diff, cache-bust ?v=, sync README, smoke test, then propose a commit message and ask. Commits only on the user's explicit OK; never merges into main.
+description: Pre-release checklist for shipping the weather app to GitHub Pages — review the pending diff, sync README, smoke test, then propose a commit message and ask. Commits only on the user's explicit OK; never merges into main.
 disable-model-invocation: true
 argument-hint: [release name / summary]
 ---
@@ -23,16 +23,9 @@ Summarise the change set in user terms. Flag anything that looks unrelated to
 the release (stray files, debug `console.log`, test pages like the old
 `test.html`, commented-out code) and ask before including it.
 
-## 2. Cache-bust
+## 2. Cached files
 
-```sh
-grep -o '\(styles\.css\|app\.js\)?v=[0-9]*' index.html
-git show origin/main:index.html | grep -o '\(styles\.css\|app\.js\)?v=[0-9]*'
-git diff --name-only origin/main -- app.js styles.css
-```
-
-If `app.js` or `styles.css` changed vs `origin/main`, both `?v=` values must equal each other and be higher than the
-deployed ones. Fix it if not.
+Nothing to do by hand: both tags in `index.html` keep `?v=dev`, and the release puts its number there.
 
 ## 3. Review
 

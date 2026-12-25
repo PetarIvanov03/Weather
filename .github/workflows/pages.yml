@@ -1,0 +1,76 @@
+name: Pages
+
+# Every merge into main goes live at ivanovp.site and gets a number. There is no build: the files are published as they are,
+# only `?v=dev` in index.html becomes the number of the version, on a copy that nobody commits.
+# Repository settings: Pages > Source > GitHub Actions. The domain is set there too.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: node --check app.js
+      - id: version
+        run: node .github/version.mjs next
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Collect the files and put the number in
+        run: |
+          mkdir _site
+          cp -r index.html app.js styles.css manifest.json CNAME assets _site/
+          sed -i "s/?v=dev/?v=$VERSION/g" _site/index.html
+          test "$(grep -c "?v=$VERSION" _site/index.html)" = 2
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _site
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  # Last, so that a number always means something that is live. The script is a copy, the same in all the apps.
+  version:
+    needs: [build, publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: node .github/version.mjs release "$VERSION"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}

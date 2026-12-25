@@ -9,7 +9,7 @@ Live conditions, the next 24 hours and 14 days ahead, and the week that just pas
 
 [![Open the app](https://img.shields.io/badge/▶_open_the_app-2a4d6d?style=for-the-badge)](https://ivanovp.site)
 &nbsp;
-[![Deploy](https://github.com/PetarIvanov03/Weather/actions/workflows/pages/pages-build-deployment/badge.svg)](https://github.com/PetarIvanov03/Weather/actions/workflows/pages/pages-build-deployment)
+[![Deploy](https://github.com/PetarIvanov03/Weather/actions/workflows/pages.yml/badge.svg)](https://github.com/PetarIvanov03/Weather/actions/workflows/pages.yml)
 
 Vanilla JavaScript &nbsp;·&nbsp; Hand-written CSS &nbsp;·&nbsp; Open-Meteo &nbsp;·&nbsp; PWA &nbsp;·&nbsp; GitHub Pages
 
@@ -81,7 +81,7 @@ Everything runs in the browser. Open-Meteo needs no key, so there is nothing to 
 - **No framework and no build step.** Plain HTML, vanilla JS and hand-written CSS (with a small inlined reset), no third-party scripts. The app is one page with a handful of components and no shared state beyond the current forecast, so a framework would add a build pipeline and a dependency tree for no behaviour that isn't already straightforward. The cost is manual DOM updates and no type checking; at a larger scope that trade flips.
 - **Fully client-side, because the API needs no key.** A keyed weather API would have forced a proxy layer purely to keep the key off the client. With Open-Meteo the whole app is a static deploy: no server, no secrets, no cold starts.
 - **Contrast follows the weather, not a theme toggle.** Text is always light because it sits on a real photograph. `[data-bg-dark]` on `<html>` is set from whether the background is a night scene; on day photos the text over the photo turns pure white with a stronger shadow. A theme toggle would only let the user pick the unreadable combination.
-- **Cache-busting via `?v=`.** The Pages CDN caches `app.js` and `styles.css` for about ten minutes while `index.html` always revalidates. Bumping the `?v=` query string on both tags in the same change makes fresh HTML fetch the matching JS and CSS at once.
+- **Cache-busting via `?v=`.** The Pages CDN caches `app.js` and `styles.css` for about ten minutes while `index.html` always revalidates. Every release puts its number in `?v=` on both tags, so fresh HTML fetches the matching JS and CSS at once.
 - **Rail card width in CSS, with a half-card hint.** Hour cards are a fraction of the rail in plain CSS: exactly 4 below 380 px, 4½ on larger phones, fixed 90 px on desktop. Either edge fades (to 30% opacity) while there are more cards beyond it. Scroll snap ends every swipe on a card's start; the chevrons step by the fully visible cards.
 - **Popups stay short.** Tiles show a title, one value and a line at most, two per row; a tile that would be left alone in its row is widened instead of leaving a hole. Tiles that rarely matter only appear when they do.
 
@@ -169,7 +169,9 @@ Then open <http://localhost:8000>. To try it on a phone on the same Wi-Fi, open 
 <summary><b>2. Production</b></summary>
 <br />
 
-Every push to `main` is published by GitHub Pages to [ivanovp.site](https://ivanovp.site). Each change to `app.js` or `styles.css` raises `?v=` on both tags in `index.html`, so that phones take the new files at once.
+Every push to `main` is published to [ivanovp.site](https://ivanovp.site) by [`pages.yml`](.github/workflows/pages.yml) and gets a number by itself, `2026.12.1`, with a page under [Releases](https://github.com/PetarIvanov03/Weather/releases). The number also replaces `?v=dev` in `index.html`, so that phones take the new files at once.
+
+In **Settings → Pages** the source is **GitHub Actions** and the custom domain is `ivanovp.site`.
 
 </details>
 
