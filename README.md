@@ -155,6 +155,11 @@ Then open <http://localhost:8000>. To try it on a phone on the same Wi-Fi, open 
 
 </details>
 
+## 🔁 Workflow
+
+- **Git flow:** `feature/*` → `develop` → `main`, plus `hotfix/*` from `main` into both. `main` is the live site.
+- **Checks:** every pull request is checked by GitHub ([`check.yml`](.github/workflows/check.yml)): the script has no syntax errors, the manifest is valid and the cache version of `app.js` and `styles.css` was raised. How it looks and feels is checked by hand.
+
 ## 📚 Documentation
 
 | File | For | What is in it |
@@ -177,6 +182,7 @@ assets/
   og-image.png      link-preview image
 docs/screenshots/   screenshots for this page
 CNAME               custom domain for GitHub Pages
+.github/            check and template for pull requests
 ```
 
 ## 🗺️ Roadmap

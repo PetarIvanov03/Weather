@@ -1,0 +1,46 @@
+name: Check
+
+# Every pull request, and develop after a merge. The page has no build step, so this
+# only catches what would break it for everybody. The browser check stays by hand.
+
+on:
+  pull_request:
+  push:
+    branches: [develop]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: app.js and manifest.json can be read
+        run: |
+          node --check app.js
+          node -e "JSON.parse(require('fs').readFileSync('manifest.json', 'utf8'))"
+      # Same rule as in CLAUDE.md: one number on both tags, higher than the live one when either file changed.
+      - name: The ?v= numbers are right
+        run: |
+          number() { grep -o "$1?v=[0-9]*" | cut -d= -f2; }
+          css=$(number 'styles\.css' < index.html)
+          js=$(number 'app\.js' < index.html)
+          if [ -z "$js" ] || [ "$css" != "$js" ]; then
+            echo "::error file=index.html::styles.css has v=$css and app.js has v=$js. Both need the same number."
+            exit 1
+          fi
+          git fetch --quiet --depth=1 origin main
+          live=$(git show FETCH_HEAD:index.html | number 'app\.js')
+          if ! git diff --quiet FETCH_HEAD -- app.js styles.css && [ "$js" -le "$live" ]; then
+            echo "::error file=index.html::app.js or styles.css changed, so ?v= has to be higher than $live."
+            exit 1
+          fi
+          echo "v=$js, live v=$live"

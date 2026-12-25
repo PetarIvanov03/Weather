@@ -161,6 +161,9 @@ py -m http.server 8000     # Windows here: `python` is a Store stub, use `py`
 Open <http://localhost:8000> (geolocation needs localhost/HTTPS, not `file://`).
 Use `/smoke-test` for the standard check, `/release` before shipping.
 
+On every pull request GitHub checks the syntax of `app.js`, `manifest.json` and the `?v=` numbers
+(`.github/workflows/check.yml`). It does not open the page: the browser check stays yours.
+
 ## Known quirks
 
 - No CSS framework. `styles.css` opens with an inlined subset of Tailwind
