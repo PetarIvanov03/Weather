@@ -17,17 +17,22 @@ Vanilla JavaScript &nbsp;·&nbsp; Hand-written CSS &nbsp;·&nbsp; Open-Meteo &nb
 
 <br />
 
+> [!NOTE]
+> **Live at https://ivanovp.site.** Nothing to install and no account: open it, or add it to the home screen as an app.
+
 <p align="center">
-  <img src="docs/screenshots/main.png" width="250" alt="Current conditions, hourly rail and detail cards" />
-  &nbsp;
-  <img src="docs/screenshots/hour.png" width="250" alt="Hour popup with a chart and compact tiles" />
-  &nbsp;
-  <img src="docs/screenshots/past.png" width="250" alt="The past 7 days" />
+  <img src="docs/screenshots/main.webp" width="250" alt="Current conditions, hourly rail and detail cards" />
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/hour.webp" width="250" alt="Hour popup with a chart and compact tiles" />
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/past.webp" width="250" alt="The past 7 days" />
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/desktop.png" width="780" alt="Desktop layout: weather panel and the 14-day column" />
+  <img src="docs/screenshots/desktop.webp" width="780" alt="Desktop layout: weather panel and the 14-day column" />
 </p>
+
+<p align="center"><sub>Pictures from a public city.</sub></p>
 
 ## ✨ Highlights
 
@@ -73,17 +78,12 @@ Everything runs in the browser. Open-Meteo needs no key, so there is nothing to 
 <summary><b>Design decisions</b></summary>
 <br />
 
-**1. No framework and no build step.** Plain HTML, vanilla JS and hand-written CSS (with a small inlined reset), no third-party scripts. The app is one page with a handful of components and no shared state beyond the current forecast, so a framework would add a build pipeline and a dependency tree for no behaviour that isn't already straightforward. The cost is manual DOM updates and no type checking; at a larger scope that trade flips.
-
-**2. Fully client-side, because the API needs no key.** A keyed weather API would have forced a proxy layer purely to keep the key off the client. With Open-Meteo the whole app is a static deploy: no server, no secrets, no cold starts.
-
-**3. Contrast follows the weather, not a theme toggle.** Text is always light because it sits on a real photograph. `[data-bg-dark]` on `<html>` is set from whether the background is a night scene; on day photos the text over the photo turns pure white with a stronger shadow. A theme toggle would only let the user pick the unreadable combination.
-
-**4. Cache-busting via `?v=`.** The Pages CDN caches `app.js` and `styles.css` for about ten minutes while `index.html` always revalidates. Bumping the `?v=` query string on both tags in the same change makes fresh HTML fetch the matching JS and CSS at once.
-
-**5. Rail card width in CSS, with a half-card hint.** Hour cards are a fraction of the rail in plain CSS: exactly 4 below 380 px, 4½ on larger phones, fixed 90 px on desktop. Either edge fades (to 30% opacity) while there are more cards beyond it. Scroll snap ends every swipe on a card's start; the chevrons step by the fully visible cards.
-
-**6. Popups stay short.** Tiles show a title, one value and a line at most, two per row; a tile that would be left alone in its row is widened instead of leaving a hole. Tiles that rarely matter only appear when they do.
+- **No framework and no build step.** Plain HTML, vanilla JS and hand-written CSS (with a small inlined reset), no third-party scripts. The app is one page with a handful of components and no shared state beyond the current forecast, so a framework would add a build pipeline and a dependency tree for no behaviour that isn't already straightforward. The cost is manual DOM updates and no type checking; at a larger scope that trade flips.
+- **Fully client-side, because the API needs no key.** A keyed weather API would have forced a proxy layer purely to keep the key off the client. With Open-Meteo the whole app is a static deploy: no server, no secrets, no cold starts.
+- **Contrast follows the weather, not a theme toggle.** Text is always light because it sits on a real photograph. `[data-bg-dark]` on `<html>` is set from whether the background is a night scene; on day photos the text over the photo turns pure white with a stronger shadow. A theme toggle would only let the user pick the unreadable combination.
+- **Cache-busting via `?v=`.** The Pages CDN caches `app.js` and `styles.css` for about ten minutes while `index.html` always revalidates. Bumping the `?v=` query string on both tags in the same change makes fresh HTML fetch the matching JS and CSS at once.
+- **Rail card width in CSS, with a half-card hint.** Hour cards are a fraction of the rail in plain CSS: exactly 4 below 380 px, 4½ on larger phones, fixed 90 px on desktop. Either edge fades (to 30% opacity) while there are more cards beyond it. Scroll snap ends every swipe on a card's start; the chevrons step by the fully visible cards.
+- **Popups stay short.** Tiles show a title, one value and a line at most, two per row; a tile that would be left alone in its row is widened instead of leaving a hole. Tiles that rarely matter only appear when they do.
 
 </details>
 
@@ -107,6 +107,10 @@ Tapping an hour on the rail, a row in the 14-day list, or "Past 7 days" opens a 
 - Forecast confidence: `ENSEMBLE_SPREAD_HIGH_C` / `ENSEMBLE_SPREAD_MEDIUM_C` (p90−p10 of members' daily mean temperature, °C); the tile shows a skeleton while loading and hides if the request fails
 - Visibility tile: `VISIBILITY_TILE_BELOW_KM`; UV tile and protection window: `UV_PROTECTION_FROM`
 - Word scales are `[upper bound, word]` tables read by `wordFor()`; the words themselves live in `TXT.words`
+
+<p align="center">
+  <img src="docs/screenshots/day.webp" width="250" alt="Day popup: a sentence for the day, its chart, its hours and a few tiles" />
+</p>
 
 **Attribution** — popups end with "Weather data by Open-Meteo.com", plus "Air quality: CAMS ENSEMBLE (Copernicus) via Open-Meteo" when that hour or day actually shows air-quality or pollen data.
 
@@ -133,18 +137,6 @@ Conditions and icons are mapped from [WMO weather interpretation codes](https://
 
 </details>
 
-## 🚀 Getting started
-
-No build step. Serve the folder with any static server — geolocation needs `http://localhost` or HTTPS, not `file://`:
-
-```sh
-py -m http.server 8000     # or: python3 -m http.server 8000 / npx serve
-```
-
-Then open <http://localhost:8000>. To try it on a phone on the same Wi-Fi, open `http://<your PC's LAN IP>:8000` (geolocation won't work there without HTTPS; use search).
-
-**Deployment:** every push to `main` is published by GitHub Pages to [ivanovp.site](https://ivanovp.site). Each change to `app.js` or `styles.css` bumps `?v=` on both tags in `index.html`.
-
 <details>
 <summary><b>Implementation notes</b></summary>
 <br />
@@ -156,6 +148,32 @@ Then open <http://localhost:8000>. To try it on a phone on the same Wi-Fi, open 
 - **Localisation** — English only; every string lives in one `TXT` object in `app.js`
 
 </details>
+
+## 🚀 Getting started
+
+<details>
+<summary><b>1. Run it locally</b></summary>
+<br />
+
+No build step and nothing to install. Serve the folder with any static server. Geolocation needs `http://localhost` or HTTPS, not `file://`:
+
+```bash
+py -m http.server 8000     # or: python3 -m http.server 8000 / npx serve
+```
+
+Then open <http://localhost:8000>. To try it on a phone on the same Wi-Fi, open `http://<your PC's LAN IP>:8000` (geolocation does not work there without HTTPS; use search).
+
+</details>
+
+<details>
+<summary><b>2. Production</b></summary>
+<br />
+
+Every push to `main` is published by GitHub Pages to [ivanovp.site](https://ivanovp.site). Each change to `app.js` or `styles.css` raises `?v=` on both tags in `index.html`, so that phones take the new files at once.
+
+</details>
+
+There are no keys and no settings.
 
 ## 🔁 Workflow
 
@@ -182,25 +200,25 @@ assets/
   icons/            favicon, apple-touch and PWA icon sizes
   icon.png          app icon
   og-image.png      link-preview image
-docs/screenshots/   screenshots for this page
+docs/screenshots/   pictures for this page
 CNAME               custom domain for GitHub Pages
 .github/            check and template for pull requests
 ```
 
 ## 🗺️ Roadmap
 
-- **Design consistency pass** — one set of font sizes, weights, spacing, radii and pill/tile styles across the main screen, the 14-day list and every popup
-- **Popup as a floating window on phones** — instead of a sheet that fills the lower part of the screen
-- **Equal card heights** on the main screen (the sun card is a little taller than its neighbours)
-- **Hourly rail card count** — revisit 4 / 4½ cards and the edge fades
-- **A better wind-direction visual** — direction is text only (e.g. "NW") for now
-- **Readability on the brightest photos** (snow, fog, overcast) — a soft shade behind the text if pure white isn't enough
+1. **Design consistency pass** — one set of font sizes, weights, spacing, radii and pill/tile styles across the main screen, the 14-day list and every popup
+2. **Popup as a floating window on phones** — instead of a sheet that fills the lower part of the screen
+3. **Equal card heights** on the main screen (the sun card is a little taller than its neighbours)
+4. **Hourly rail card count** — revisit 4 / 4½ cards and the edge fades
+5. **A better wind-direction visual** — direction is text only (e.g. "NW") for now
+6. **Readability on the brightest photos** (snow, fog, overcast) — a soft shade behind the text if pure white isn't enough
 
-## ⚠️ Known limitations
+## ⚠️ Known limits
 
-- No automated tests; changes are checked by hand on phone and desktop widths
-- English only, with no language switching
-- Forecast accuracy is whatever Open-Meteo provides; there is no second source to cross-check against
+1. No automated tests; changes are checked by hand on phone and desktop widths
+2. English only, with no language switching
+3. Forecast accuracy is whatever Open-Meteo provides; there is no second source to cross-check against
 
 <br />
 

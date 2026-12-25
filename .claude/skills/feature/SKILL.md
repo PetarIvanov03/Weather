@@ -34,7 +34,7 @@ Skip the wait only if the user already gave a precise spec or said "just do it".
 ## 3. Close out
 
 1. Bump `?v=` on both tags in `index.html` (same number) if `app.js`/`styles.css` changed.
-2. Update README (Features / Detail popups / Data sources / thresholds / limitations) as needed.
+2. Update README (Highlights / Detail popups / Data sources / thresholds / Known limits) as needed.
 3. Run `/smoke-test`, focused on the changed area.
 4. Report: what changed (file + section), what was verified, what was not,
    and the out-of-scope notes.
