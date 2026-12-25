@@ -114,7 +114,7 @@ banners (find by title, line numbers drift). In order:
 | State screens | `showState('loading'|'error'|'empty'|'none')` |
 | Rendering | `renderHourly`, `renderDaily`, `renderWeather` |
 | Last-location persistence | `localStorage['weatherLastLocation']` (schema `v: 1`) |
-| Weather fetch | URL builders, `fetchWeatherData`, `refreshSilently`, lazy `ensureEnsembleLoaded` |
+| Weather fetch | URL builders, `alignPrecipitation` (rain under the hour it falls in), `fetchWeatherData`, `refreshSilently`, lazy `ensureEnsembleLoaded` |
 | Detail chart | `CHART_TABS` config, `mountChartTabs` SVG component |
 | Detail popup content | **all thresholds/word tables** (`*_WORDS`, `THUNDER_*`, `POLLEN_LEVELS`, `AQI_BANDS`…), hour tiles, AQ/pollen |
 | Day popup — aggregation and wording | day-scoped thresholds (`PRECIP_WINDOW_*`, `SUMMARY_*`…), aggregation, summary sentence, day tiles |
@@ -139,7 +139,8 @@ banners (find by title, line numbers drift). In order:
   result if `lastCoords !== target`. Main fetch uses `AbortController`.
   Secondary data (AQ, ensemble) is best-effort: failure → `null`, UI still works.
 - **New Open-Meteo variable:** add to the URL builder in "Weather fetch", then
-  update README "Data sources". Keep request count per location low.
+  update README "Data sources". Keep request count per location low. If its docs say
+  "preceding hour", it belongs in `PRECEDING_HOUR_KEYS`.
 - **CSS:** tokens on `:root`; dark-photo variant via `[data-bg-dark="true"]`
   (set by `applyBackground`, not a theme toggle). Single breakpoint `768px`
   (mobile-first, `@media (min-width: 768px)` desktop). `:hover` only inside

@@ -728,6 +728,28 @@ document.addEventListener('DOMContentLoaded', () => {
         + 'uv_index_max,precipitation_sum,snowfall_sum,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant'
         + '&forecast_days=14&timezone=auto';
 
+    // Open-Meteo gives these for the hour that ENDS at the time label, while a
+    // card on screen stands for the hour that STARTS there. They are moved one
+    // row earlier once, on arrival, so everything that reads `hourly` finds
+    // them under the hour in which they fall.
+    const PRECEDING_HOUR_KEYS = ['precipitation', 'precipitation_probability', 'snowfall'];
+    const FALLING_CODES = [...RAIN_CODES, ...SNOW_CODES, ...THUNDER_CODES];
+
+    const alignPrecipitation = (data) => {
+        if (!data || !data.hourly) return data;
+        const nextRow = (arr) => [...arr.slice(1), null];   // nothing is known after the last hour
+        const hourly = { ...data.hourly };
+        PRECEDING_HOUR_KEYS.forEach((key) => { if (hourly[key]) hourly[key] = nextRow(hourly[key]); });
+        // The weather code is for the moment itself, unless something falls: then
+        // it is for the ended hour too, and the icon has to move with the chance.
+        if (hourly.weather_code) {
+            const codes = hourly.weather_code;
+            hourly.weather_code = nextRow(codes).map((next, i) =>
+                (next != null && (FALLING_CODES.includes(next) || FALLING_CODES.includes(codes[i]))) ? next : codes[i]);
+        }
+        return { ...data, hourly };
+    };
+
     const airQualityUrl = (lat, lon) => 'https://air-quality-api.open-meteo.com/v1/air-quality'
         + `?latitude=${lat}&longitude=${lon}`
         + '&hourly=european_aqi,alder_pollen,birch_pollen,grass_pollen,mugwort_pollen,olive_pollen,ragweed_pollen'
@@ -840,7 +862,7 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const response = await fetch(forecastUrl(lat, lon), { signal });
             if (!response.ok) throw new Error('Failed to fetch weather data.');
-            const data = await response.json();
+            const data = alignPrecipitation(await response.json());
 
             saveLastLocation(lat, lon, meta);
             const target = { lat, lon, meta };
@@ -873,7 +895,7 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const response = await fetch(forecastUrl(target.lat, target.lon));
             if (!response.ok) throw new Error('Failed to refresh weather data.');
-            const data = await response.json();
+            const data = alignPrecipitation(await response.json());
             if (lastCoords !== target) return;   // a newer location won the race
             // Same location: keep any already-cached ensemble rather than
             // discarding it (it is heavy and does not need a 10-minute refresh)
@@ -1818,6 +1840,11 @@ document.addEventListener('DOMContentLoaded', () => {
             : `${formatHour(times[fromIndex])}–${formatHour(times[toIndex])}`;
     };
 
+    // A wet window lasts until its last hour is over: the hours 14, 15, 16 and
+    // 17 are "14:00–18:00". The very last hour is never wet (see
+    // alignPrecipitation), so there is always a next one to take the end from.
+    const formatWetWindow = (w) => formatHourRange(w.from, w.to === w.from ? w.to : w.to + 1);
+
     const formatDuration = (seconds) => {
         if (seconds == null) return DASH;
         const mins = Math.round(seconds / 60);
@@ -1952,7 +1979,7 @@ document.addEventListener('DOMContentLoaded', () => {
             extras.push(S.precipWindow(
                 isSnow ? S.snowWord : S.rainWord,
                 confident ? S.likelyWord : S.possibleWord,
-                formatHourRange(w.from, w.to),
+                formatWetWindow(w),
                 amount
             ));
         } else if (maxProb != null && maxProb >= SUMMARY_SMALL_CHANCE_PCT) {
@@ -2014,7 +2041,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const amount = isSnowDay && w.cm > 0 ? fmtOr(w.cm, 1, ' cm')
                 : w.mm > 0 ? fmtOr(w.mm, 1, ' mm')
                 : fmtOr(w.maxProb, 0, '%');
-            return `<div class="tile-row"><span class="t-cap">${formatHourRange(w.from, w.to)}</span><span class="t-cap-emph">${amount}</span></div>`;
+            return `<div class="tile-row"><span class="t-cap">${formatWetWindow(w)}</span><span class="t-cap-emph">${amount}</span></div>`;
         }).join('');
 
         const value = sum == null ? valueRowHtml(DASH)
