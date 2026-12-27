@@ -4,7 +4,7 @@
 
 # Weather · ivanovp.site
 
-**A phone-first weather app on real photographs.**<br />
+**A phone-first weather app with a picture for every sky.**<br />
 Live conditions, the next 24 hours and 14 days ahead, and the week that just passed.
 
 [![Open the app](https://img.shields.io/badge/▶_open_the_app-2a4d6d?style=for-the-badge)](https://ivanovp.site)
@@ -80,7 +80,7 @@ Everything runs in the browser. Open-Meteo needs no key, so there is nothing to 
 
 - **No framework and no build step.** Plain HTML, vanilla JS and hand-written CSS (with a small inlined reset), no third-party scripts. The app is one page with a handful of components and no shared state beyond the current forecast, so a framework would add a build pipeline and a dependency tree for no behaviour that isn't already straightforward. The cost is manual DOM updates and no type checking; at a larger scope that trade flips.
 - **Fully client-side, because the API needs no key.** A keyed weather API would have forced a proxy layer purely to keep the key off the client. With Open-Meteo the whole app is a static deploy: no server, no secrets, no cold starts.
-- **Contrast follows the weather, not a theme toggle.** Text is always light because it sits on a real photograph. `[data-bg-dark]` on `<html>` is set from whether the background is a night scene; on day photos the text over the photo turns pure white with a stronger shadow. A theme toggle would only let the user pick the unreadable combination.
+- **Contrast follows the weather, not a theme toggle.** Text is always light because it sits on a picture. `[data-bg-dark]` on `<html>` is set from whether the background is a night scene; on day photos the text over the photo turns pure white with a stronger shadow. A theme toggle would only let the user pick the unreadable combination.
 - **Cache-busting via `?v=`.** The Pages CDN caches `app.js` and `styles.css` for about ten minutes while `index.html` always revalidates. Every release puts its number in `?v=` on both tags, so fresh HTML fetches the matching JS and CSS at once.
 - **Rail card width in CSS, with a half-card hint.** Hour cards are a fraction of the rail in plain CSS: exactly 4 below 380 px, 4½ on larger phones, fixed 90 px on desktop. Either edge fades (to 30% opacity) while there are more cards beyond it. Scroll snap ends every swipe on a card's start; the chevrons step by the fully visible cards.
 - **Popups stay short.** Tiles show a title, one value and a line at most, two per row; a tile that would be left alone in its row is widened instead of leaving a hole. Tiles that rarely matter only appear when they do.
@@ -180,7 +180,7 @@ There are no keys and no settings.
 ## 🔁 Workflow
 
 - **Git flow:** `feature/*` → `develop` → `main`, plus `hotfix/*` from `main` into both. `main` is the live site.
-- **Checks:** every pull request is checked by GitHub ([`check.yml`](.github/workflows/check.yml)): the script has no syntax errors, the manifest is valid and the cache version of `app.js` and `styles.css` was raised. How it looks and feels is checked by hand.
+- **Checks:** every pull request is checked by GitHub ([`check.yml`](.github/workflows/check.yml)): the script has no syntax errors, the manifest is valid and both tags have `?v=dev`, which the release replaces. How it looks and feels is checked by hand.
 
 ## 📚 Documentation
 
@@ -189,6 +189,7 @@ There are no keys and no settings.
 | [README.md](README.md) | everyone | This page |
 | [RELEASE_NOTES.md](RELEASE_NOTES.md) | the people who use it | What's new, in Bulgarian, with a ready-to-paste Viber message |
 | [CLAUDE.md](CLAUDE.md) | AI-assisted development | Architecture, rules and conventions in detail |
+| [SECURITY.md](SECURITY.md) | everyone | How to report a weakness |
 
 ## 📁 Project structure
 
@@ -198,7 +199,8 @@ app.js              all logic: fetching, rendering, icons, backgrounds, popups, 
 styles.css          all styling: glass cards, layout, day/night contrast
 manifest.json       PWA manifest
 assets/
-  backgrounds/      16 category × time-of-day WebP photos
+  backgrounds/      16 category × time-of-day WebP pictures, generated with AI
+  fonts/            Inter and its licence
   icons/            favicon, apple-touch and PWA icon sizes
   icon.png          app icon
   og-image.png      link-preview image
@@ -221,6 +223,8 @@ CNAME               custom domain for GitHub Pages
 1. No automated tests; changes are checked by hand on phone and desktop widths
 2. English only, with no language switching
 3. Forecast accuracy is whatever Open-Meteo provides; there is no second source to cross-check against
+
+The 16 backgrounds were generated with AI for this app. They are the author's own and not for reuse. The font is [Inter](https://github.com/rsms/inter), under the [Open Font License](assets/fonts/LICENSE.txt).
 
 <br />
 
