@@ -3,6 +3,7 @@
 # everything else under .claude/ (local settings, sessions) stays private.
 .claude/*
 !.claude/skills/
+!.claude/hooks/
 !.claude/settings.json
 !.claude/launch.json
 .anthropic/
