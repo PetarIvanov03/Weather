@@ -38,8 +38,8 @@ Skip the wait only if the user already gave a precise spec or said "just do it".
 3. Run `/smoke-test`, focused on the changed area.
 4. Report: what changed (file + section), what was verified, what was not,
    and the out-of-scope notes.
-5. Ask before committing (CLAUDE.md "Ask first"): propose the commit message and
-   wait. Commit only on an explicit "commit" in the user's reply; never push on your own.
+5. Commit and push on your `feature/*` branch, then ask before opening the pull request
+   into `develop` (CLAUDE.md "Ask first") and wait.
 
 If anything turns out to be a breaking change (CLAUDE.md "Ask first" #3) or the spec
 no longer fits, stop and ask before continuing.

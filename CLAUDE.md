@@ -17,7 +17,7 @@ working beats any new feature, refactor or cleanup.
 - Prefer small, reversible changes. No big-bang rewrites; refactors go in steps,
   each verified on its own.
 - Nothing reaches `main` unverified: `/smoke-test` (phones + desktop) before
-  proposing a commit, `/release` before a release.
+  proposing a pull request, `/release` before a release.
 - If something could break for existing users (saved location, installed PWA,
   stale cached JS/CSS), call it out first — see "Ask first" #3.
 - A regression on the live site is the top priority: fix or revert first,
@@ -49,14 +49,16 @@ banners (find by title, line numbers drift). In order:
 | UI strings | `TXT` — every user-visible string; `CONDITIONS` (WMO code → name) |
 | WMO code groups | `RAIN_/SNOW_/THUNDER_/FOG_CODES` |
 | Weather icon set | `ICONS` inline SVG factories, `getIcon(code, isDay, size)` |
-| Background selection | `CARD_COLORS`, `BG_FILES`, `GRAD`, `bgCategory`, `timeBucket`, `pickBackground`, `applyBackground` |
+| Background selection | `SKIES` (colours per photo), `BG_FILES`, `GRAD`, `bgCategory`, `timeBucket`, `pickBackground`, `applyBackground` |
+| Moving sky | `SKY_FX` (what moves on each photo), one canvas `.sky-fx`, `startSky`/`stopSky`/`wakeSky` |
 | Formatting helpers | UV/compass/time/day-name formatters (24h, API times already local) |
 | DOM references / state | `lastRender {data, meta, airQuality, ensemble}`, `lastCoords`, abort controllers |
-| Hourly rail controls | wheel→horizontal, chevron paging, scroll-position line, end fade (card widths are CSS) |
+| Selector | `slideTo()`: the marker that slides to the picked hour, day or tab; wheel→horizontal on the hours |
 | State screens | `showState('loading'|'error'|'empty'|'none')` |
-| Rendering | `renderHourly`, `renderDaily`, `renderWeather` |
+| Rendering | `renderHourly`, `renderPickedHour`, `renderDaily`, `renderPastDays`, `nowSummary` (the sentence), `renderWeather`; state `pickedHour`, `pickedDate`, `forecastMode` |
 | Last-location persistence | `localStorage['weatherLastLocation']` (schema `v: 1`) |
 | Weather fetch | URL builders, `alignPrecipitation` (rain under the hour it falls in), `fetchWeatherData`, `refreshSilently`, lazy `ensureEnsembleLoaded` |
+| Day curve | `curveSvg`, `nightSvg`: the main chart on a computer and the popup's Temperature tab; `dayCurve`, `renderReadout` |
 | Detail chart | `CHART_TABS` config, `mountChartTabs` SVG component |
 | Detail popup content | **all thresholds/word tables** (`*_WORDS`, `THUNDER_*`, `POLLEN_LEVELS`, `AQI_BANDS`…), hour tiles, AQ/pollen |
 | Day popup — aggregation and wording | day-scoped thresholds (`PRECIP_WINDOW_*`, `SUMMARY_*`…), aggregation, summary sentence, day tiles |
@@ -83,22 +85,22 @@ banners (find by title, line numbers drift). In order:
 - **New Open-Meteo variable:** add to the URL builder in "Weather fetch", then
   update README "Data sources". Keep request count per location low. If its docs say
   "preceding hour", it belongs in `PRECEDING_HOUR_KEYS`.
-- **CSS:** tokens on `:root`; dark-photo variant via `[data-bg-dark="true"]`
-  (set by `applyBackground`, not a theme toggle). Single breakpoint `768px`
-  (mobile-first, `@media (min-width: 768px)` desktop). `:hover` only inside
+- **CSS:** tokens on `:root`; the colours of a photo come from `SKIES`, which `applyBackground`
+  writes into `--glass-rgb`, `--sheet-rgb`, `--desk-card-rgb`, `--page-*-rgb` and `--shade` (no `color-mix`: old iPhones).
+  A phone and a computer have different layouts, split at `768px` (mobile-first); the smaller steps only adjust sizes. `:hover` only inside
   `@media (hover: hover)`. Animations need a `prefers-reduced-motion` fallback.
-  Text is always light on photo — check contrast on bright day and dark night scenes.
+  Text is always white — a changed colour in `SKIES` is measured on the screen: 4.5 for small text, 3 for large text and icons.
 - **A11y:** clickable non-buttons get `role="button" tabindex="0"` + Enter/Space;
   popups keep focus trap + Esc + focus restore; combobox keeps `aria-activedescendant`.
 - **Mobile/iOS:** inputs stay ≥16px on touch (no zoom-on-focus); respect
-  `env(safe-area-inset-*)`; bottom sheet on mobile, centered dialog ≥768px.
+  `env(safe-area-inset-*)`; popups are a window in the middle on every size.
 
 ## Known quirks
 
 - No CSS framework. `styles.css` opens with an inlined subset of Tailwind
   Preflight (the page was built on it); keep it first — layout depends on it
   (`line-height: 1.5`, `svg { display: block }`, button/input resets, `p` margins).
-- `.gitignore` commits only `.claude/skills/`, `.claude/settings.json`,
+- `.gitignore` commits only `.claude/skills/`, `.claude/hooks/`, `.claude/settings.json`,
   `.claude/launch.json`; `settings.local.json` etc. stay private.
 
 ## Branches
@@ -113,20 +115,20 @@ banners (find by title, line numbers drift). In order:
 
 - Never commit directly to `main` or `develop`.
 - `main` is the user's only: never push to it, open a PR into it or merge into it.
-- Open PRs only into `develop`, and only after the user has tested the work. The user reviews and merges.
+- Open PRs only into `develop`, and only after the user has said yes. The user reviews and merges.
 - Never force-push and never use `--no-verify` (deny rules in `.claude/settings.json`).
+- `.claude/hooks/guard.mjs` asks or refuses before a risky git command;
+  it is a shared copy, not changed here.
 
 ## Ask first (always)
 
 Three things are the user's call, never yours. Ask, wait for the answer, then act.
 
-1. **Commit and push.** Never commit or push on your own, not even at the end of a
-   finished task. When the work is done: show what changed (files + a short summary),
-   propose a commit message (subject ≤ 60 chars, imperative, body = what & why) and
-   ask. Commit only when the user says so in that message ("commit", "къмитни");
-   push only when they also say push, and only your own `feature/*`, `hotfix/*` or
-   `experiment/*` branch. One approval = one commit, it does not carry over to the
-   next change.
+1. **What goes into `develop`.** On your own `feature/*` branch commit and push without
+   asking, once the checks pass (subject ≤ 60 chars, imperative, body = what & why).
+   Before opening the PR into `develop`: show what changed (files + a short summary),
+   what was and was not checked, and ask. On any other branch ask before each commit
+   and push.
 2. **When unsure.** Unclear request, two reasonable ways to do it, a product or
    wording decision, or something in the existing code that looks wrong → ask one
    short question with your recommendation first. Don't guess and don't build

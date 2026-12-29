@@ -1,6 +1,6 @@
 ---
 name: release
-description: Pre-release checklist for shipping the weather app to GitHub Pages — review the pending diff, sync README, smoke test, then propose a commit message and ask. Commits only on the user's explicit OK; never merges into main.
+description: Pre-release checklist for shipping the weather app to GitHub Pages — review the pending diff, sync README, smoke test, then report. Fixes go through a feature branch and a pull request the user says yes to; never merges into main.
 disable-model-invocation: true
 argument-hint: [release name / summary]
 ---
@@ -54,10 +54,9 @@ list it with its migration and get an explicit OK before going on.
 
 Give the user:
 - the pass/fail summary,
-- the files to stage, if anything is uncommitted,
-- a ready commit message (subject ≤ 60 chars, imperative, body = what & why),
+- what still has to be fixed, if anything: on a `feature/*` branch, and ask before its
+  pull request into `develop`.
 
-then ask: commit and push? Do it only if their reply says so, on your own branch.
 Once everything is in `develop`, the user opens the PR from `develop` into `main` and
 merges it; that merge deploys.
 After the merge: suggest checking https://ivanovp.site in ~1–2 min with a hard reload.
