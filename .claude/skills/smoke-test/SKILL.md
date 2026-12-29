@@ -21,16 +21,17 @@ what was and wasn't exercised.
    + air-quality requests return 200. Note: both tags in `index.html` have `?v=dev`.
 2. **Search**: type `Sofia` → dropdown with options; ↓/Enter selects; weather renders.
    Then an ambiguous name (`Dimitrovgrad`) shows several countries.
-3. **Main screen**: hero temp/condition/H-L, background photo + `data-bg-dark`
-   on `<html>`, UV/wind/humidity/sun cards filled (no `--`, `NaN`, `undefined`).
-4. **Hourly rail**: 24 cards, first is "Now", scrolls horizontally, cards not cut mid-way.
-5. **14-day list**: 14 rows with range bars.
-6. **Hour popup**: click an hour → title, chart tabs switch, tiles render,
-   ←/→ step hours, Esc closes and focus returns to the card.
-7. **Day popup**: click a day → summary, hour strip, tiles; tap an hour in the
+3. **Main screen**: hero temp/condition/H-L, background photo and its colours
+   (`--glass-rgb` on `<html>`), the sentence for the day, UV/wind/humidity/sun cards filled (no `--`, `NaN`, `undefined`).
+4. **Hours**: on a phone 24 in the strip, first is "Now", scrolls horizontally, the marker slides to the
+   tapped one; on a computer one curve, hover shows the values.
+5. **Days**: 14 rows with range bars; "Past 7 days" shows 7 rows.
+6. **Hour popup**: second tap on an hour (a click on the curve) → title, chart tabs switch, tiles render,
+   ←/→ step hours, Esc closes and focus returns.
+7. **Day popup**: tap a day (second click on a computer) → summary, hour strip, tiles; tap an hour in the
    strip → hour view with "← Back"; Back returns. Confidence tile appears once
    the ensemble request lands.
-8. **Mobile**: bottom sheet, no horizontal page scroll, text legible. Check the
+8. **Mobile**: window in the middle, no horizontal page scroll, text legible. Check the
    smallest phones too: `resize_window` 360×740 and 375×667 (iPhone SE: short screen).
 9. **Focus area** (if an argument was given): exercise the changed feature
    on both widths, including a missing-data case if you can reach one.
