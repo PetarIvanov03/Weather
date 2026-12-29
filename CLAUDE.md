@@ -49,14 +49,16 @@ banners (find by title, line numbers drift). In order:
 | UI strings | `TXT` — every user-visible string; `CONDITIONS` (WMO code → name) |
 | WMO code groups | `RAIN_/SNOW_/THUNDER_/FOG_CODES` |
 | Weather icon set | `ICONS` inline SVG factories, `getIcon(code, isDay, size)` |
-| Background selection | `CARD_COLORS`, `BG_FILES`, `GRAD`, `bgCategory`, `timeBucket`, `pickBackground`, `applyBackground` |
+| Background selection | `SKIES` (colours per photo), `BG_FILES`, `GRAD`, `bgCategory`, `timeBucket`, `pickBackground`, `applyBackground` |
+| Moving sky | `SKY_FX` (what moves on each photo), one canvas `.sky-fx`, `startSky`/`stopSky`/`wakeSky` |
 | Formatting helpers | UV/compass/time/day-name formatters (24h, API times already local) |
 | DOM references / state | `lastRender {data, meta, airQuality, ensemble}`, `lastCoords`, abort controllers |
-| Hourly rail controls | wheel→horizontal, chevron paging, scroll-position line, end fade (card widths are CSS) |
+| Selector | `slideTo()`: the marker that slides to the picked hour, day or tab; wheel→horizontal on the hours |
 | State screens | `showState('loading'|'error'|'empty'|'none')` |
-| Rendering | `renderHourly`, `renderDaily`, `renderWeather` |
+| Rendering | `renderHourly`, `renderPickedHour`, `renderDaily`, `renderPastDays`, `nowSummary` (the sentence), `renderWeather`; state `pickedHour`, `pickedDate`, `forecastMode` |
 | Last-location persistence | `localStorage['weatherLastLocation']` (schema `v: 1`) |
 | Weather fetch | URL builders, `alignPrecipitation` (rain under the hour it falls in), `fetchWeatherData`, `refreshSilently`, lazy `ensureEnsembleLoaded` |
+| Day curve | `curveSvg`, `nightSvg`: the main chart on a computer and the popup's Temperature tab; `dayCurve`, `renderReadout` |
 | Detail chart | `CHART_TABS` config, `mountChartTabs` SVG component |
 | Detail popup content | **all thresholds/word tables** (`*_WORDS`, `THUNDER_*`, `POLLEN_LEVELS`, `AQI_BANDS`…), hour tiles, AQ/pollen |
 | Day popup — aggregation and wording | day-scoped thresholds (`PRECIP_WINDOW_*`, `SUMMARY_*`…), aggregation, summary sentence, day tiles |
@@ -83,15 +85,15 @@ banners (find by title, line numbers drift). In order:
 - **New Open-Meteo variable:** add to the URL builder in "Weather fetch", then
   update README "Data sources". Keep request count per location low. If its docs say
   "preceding hour", it belongs in `PRECEDING_HOUR_KEYS`.
-- **CSS:** tokens on `:root`; dark-photo variant via `[data-bg-dark="true"]`
-  (set by `applyBackground`, not a theme toggle). Single breakpoint `768px`
-  (mobile-first, `@media (min-width: 768px)` desktop). `:hover` only inside
+- **CSS:** tokens on `:root`; the colours of a photo come from `SKIES`, which `applyBackground`
+  writes into `--glass-rgb`, `--sheet-rgb`, `--desk-card-rgb`, `--page-*-rgb` and `--shade` (no `color-mix`: old iPhones).
+  A phone and a computer have different layouts, split at `768px` (mobile-first); the smaller steps only adjust sizes. `:hover` only inside
   `@media (hover: hover)`. Animations need a `prefers-reduced-motion` fallback.
-  Text is always light on photo — check contrast on bright day and dark night scenes.
+  Text is always white — a changed colour in `SKIES` is measured on the screen: 4.5 for small text, 3 for large text and icons.
 - **A11y:** clickable non-buttons get `role="button" tabindex="0"` + Enter/Space;
   popups keep focus trap + Esc + focus restore; combobox keeps `aria-activedescendant`.
 - **Mobile/iOS:** inputs stay ≥16px on touch (no zoom-on-focus); respect
-  `env(safe-area-inset-*)`; bottom sheet on mobile, centered dialog ≥768px.
+  `env(safe-area-inset-*)`; popups are a window in the middle on every size.
 
 ## Known quirks
 
