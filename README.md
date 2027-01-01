@@ -9,7 +9,7 @@ Live conditions, the next 24 hours and 14 days ahead, and the week that just pas
 
 [![Open the app](https://img.shields.io/badge/▶_open_the_app-2a4d6d?style=for-the-badge)](https://ivanovp.site)
 &nbsp;
-[![Deploy](https://github.com/PetarIvanov03/Weather/actions/workflows/pages.yml/badge.svg)](https://github.com/PetarIvanov03/Weather/actions/workflows/pages.yml)
+[![Deploy](https://github.com/PetarIvanov03/weather/actions/workflows/pages.yml/badge.svg)](https://github.com/PetarIvanov03/weather/actions/workflows/pages.yml)
 
 Vanilla JavaScript &nbsp;·&nbsp; Hand-written CSS &nbsp;·&nbsp; Open-Meteo &nbsp;·&nbsp; PWA &nbsp;·&nbsp; GitHub Pages
 
@@ -172,7 +172,7 @@ Then open <http://localhost:8000>. To try it on a phone on the same Wi-Fi, open 
 <summary><b>2. Production</b></summary>
 <br />
 
-Every push to `main` is published to [ivanovp.site](https://ivanovp.site) by [`pages.yml`](.github/workflows/pages.yml) and gets a number by itself, `2026.12.1`, with a page under [Releases](https://github.com/PetarIvanov03/Weather/releases). The number also replaces `?v=dev` in `index.html`, so that phones take the new files at once.
+Every push to `main` is published to [ivanovp.site](https://ivanovp.site) by [`pages.yml`](.github/workflows/pages.yml) and gets a number by itself, `2026.12.1`, with a page under [Releases](https://github.com/PetarIvanov03/weather/releases). The number also replaces `?v=dev` in `index.html`, so that phones take the new files at once.
 
 In **Settings → Pages** the source is **GitHub Actions** and the custom domain is `ivanovp.site`.
 
