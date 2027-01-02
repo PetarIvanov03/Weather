@@ -1,6 +1,6 @@
 # Weather
 
-Static single-page weather app on GitHub Pages (`ivanovp.site`, see `CNAME`).
+Static single-page weather app on GitHub Pages (`weather.ivanovp.site`, see `CNAME`).
 Vanilla JS + hand-written CSS, no build, no backend, no API keys. Data from
 Open-Meteo (forecast, air quality, ensemble, geocoding) + BigDataCloud
 (reverse geocode). README.md is the user-facing spec — read it before features.
@@ -9,7 +9,7 @@ Planning documents are kept outside this repo. If they are available in the sess
 
 ## Priority #1: the live app works and people use it daily
 
-`ivanovp.site` is in real daily use (installed as a PWA on phones). Keeping it
+`weather.ivanovp.site` is in real daily use (installed as a PWA on phones). Keeping it
 working beats any new feature, refactor or cleanup.
 
 - Every change must leave existing behaviour intact unless the user explicitly
@@ -56,7 +56,7 @@ banners (find by title, line numbers drift). In order:
 | Selector | `slideTo()`: the marker that slides to the picked hour, day or tab; wheel→horizontal on the hours |
 | State screens | `showState('loading'|'error'|'empty'|'none')` |
 | Rendering | `renderHourly`, `renderPickedHour`, `renderDaily`, `renderPastDays`, `nowSummary` (the sentence), `renderWeather`; state `pickedHour`, `pickedDate`, `forecastMode` |
-| Last-location persistence | `localStorage['weatherLastLocation']` (schema `v: 1`) |
+| Last-location persistence | `localStorage['weatherLastLocation']` (schema `v: 1`); `takeMovedLocation`: the place that the old address `ivanovp.site` (until January 2027, now the portfolio) sends along after `#moved=` |
 | Weather fetch | URL builders, `alignPrecipitation` (rain under the hour it falls in), `fetchWeatherData`, `refreshSilently`, lazy `ensureEnsembleLoaded` |
 | Day curve | `curveSvg`, `nightSvg`: the main chart on a computer and the popup's Temperature tab; `dayCurve`, `renderReadout` |
 | Detail chart | `CHART_TABS` config, `mountChartTabs` SVG component |
@@ -107,7 +107,7 @@ banners (find by title, line numbers drift). In order:
 
 | Branch | From | Merges into | Purpose |
 | :-- | :-- | :-- | :-- |
-| `main` | — | — | Production: GitHub Pages serves it at `ivanovp.site`. Only release and hotfix merges. |
+| `main` | — | — | Production: GitHub Pages serves it at `weather.ivanovp.site`. Only release and hotfix merges. |
 | `develop` | `main` | — | Integration; the base for PRs. |
 | `feature/<name>` | `develop` | `develop` | One feature, fix or docs change per branch. |
 | `hotfix/<name>` | `main` | `main` and `develop` | Urgent fix to production. |

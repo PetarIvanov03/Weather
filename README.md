@@ -2,12 +2,12 @@
 
 <img src="assets/icon.png" width="88" alt="" />
 
-# Weather · ivanovp.site
+# Weather · weather.ivanovp.site
 
 **A phone-first weather app with a picture for every sky.**<br />
 Live conditions, the next 24 hours and 14 days ahead, and the week that just passed.
 
-[![Open the app](https://img.shields.io/badge/▶_open_the_app-2a4d6d?style=for-the-badge)](https://ivanovp.site)
+[![Open the app](https://img.shields.io/badge/▶_open_the_app-2a4d6d?style=for-the-badge)](https://weather.ivanovp.site)
 &nbsp;
 [![Deploy](https://github.com/PetarIvanov03/weather/actions/workflows/pages.yml/badge.svg)](https://github.com/PetarIvanov03/weather/actions/workflows/pages.yml)
 
@@ -18,7 +18,7 @@ Vanilla JavaScript &nbsp;·&nbsp; Hand-written CSS &nbsp;·&nbsp; Open-Meteo &nb
 <br />
 
 > [!NOTE]
-> **Live at https://ivanovp.site.** Nothing to install and no account: open it, or add it to the home screen as an app.
+> **Live at https://weather.ivanovp.site.** Nothing to install and no account: open it, or add it to the home screen as an app.
 
 <p align="center">
   <img src="docs/screenshots/main.webp" width="250" alt="Current conditions, a sentence for the day, the next hours and four cards" />
@@ -172,9 +172,9 @@ Then open <http://localhost:8000>. To try it on a phone on the same Wi-Fi, open 
 <summary><b>2. Production</b></summary>
 <br />
 
-Every push to `main` is published to [ivanovp.site](https://ivanovp.site) by [`pages.yml`](.github/workflows/pages.yml) and gets a number by itself, `2026.12.1`, with a page under [Releases](https://github.com/PetarIvanov03/weather/releases). The number also replaces `?v=dev` in `index.html`, so that phones take the new files at once.
+Every push to `main` is published to [weather.ivanovp.site](https://weather.ivanovp.site) by [`pages.yml`](.github/workflows/pages.yml) and gets a number by itself, `2026.12.1`, with a page under [Releases](https://github.com/PetarIvanov03/weather/releases). The number also replaces `?v=dev` in `index.html`, so that phones take the new files at once.
 
-In **Settings → Pages** the source is **GitHub Actions** and the custom domain is `ivanovp.site`.
+In **Settings → Pages** the source is **GitHub Actions** and the custom domain is `weather.ivanovp.site`.
 
 </details>
 

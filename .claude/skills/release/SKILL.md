@@ -59,4 +59,4 @@ Give the user:
 
 Once everything is in `develop`, the user opens the PR from `develop` into `main` and
 merges it; that merge deploys.
-After the merge: suggest checking https://ivanovp.site in ~1–2 min with a hard reload.
+After the merge: suggest checking https://weather.ivanovp.site in ~1–2 min with a hard reload.
