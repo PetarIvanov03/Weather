@@ -1160,6 +1160,18 @@ document.addEventListener('DOMContentLoaded', () => {
         return null;
     };
 
+    // Until January 2027 the app was at ivanovp.site. The page that is there now sends its old phones here, with the
+    // saved place after the #. A place that is already saved here stays.
+    const takeMovedLocation = () => {
+        const moved = /^#moved=(.+)$/.exec(window.location.hash);
+        if (!moved) return;
+        window.history.replaceState(null, '', window.location.pathname);
+        if (readLastLocation()) return;
+        try {
+            localStorage.setItem('weatherLastLocation', decodeURIComponent(moved[1]));
+        } catch (e) { /* private mode or a broken address: starts without a place */ }
+    };
+
     /* =====================================================================
        Header clock — ticks between fetches so the time is never frozen
        ===================================================================== */
@@ -2452,7 +2464,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const version = new URL(document.querySelector('script[src*="app.js"]').src).searchParams.get('v') || '';
         const page = navigator.language.startsWith('bg') ? 'report/' : 'report/en/';
         const query = new URLSearchParams({ app: 'weather', v: version, s: screen });
-        return `<a class="detail-report t-cap" href="https://petarivanov03.github.io/portfolio/${page}?${String(query).replace(/&/g, '&amp;')}" target="_blank" rel="noopener">${TXT.detail.report}</a>`;
+        return `<a class="detail-report t-cap" href="https://ivanovp.site/${page}?${String(query).replace(/&/g, '&amp;')}" target="_blank" rel="noopener">${TXT.detail.report}</a>`;
     };
 
     // Bottom-of-popup credit line. The CAMS half only appears when this
@@ -3632,6 +3644,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Initial paint
+    takeMovedLocation();
     const savedLocation = readLastLocation();
     if (savedLocation) {
         showState('loading', TXT.loadingFetch);
