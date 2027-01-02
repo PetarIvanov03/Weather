@@ -1,6 +1,6 @@
 name: Pages
 
-# Every merge into main goes live at ivanovp.site and gets a number. There is no build: the files are published as they are,
+# Every merge into main goes live at weather.ivanovp.site and gets a number. There is no build: the files are published as they are,
 # only `?v=dev` in index.html becomes the number of the version, on a copy that nobody commits.
 # Repository settings: Pages > Source > GitHub Actions. The domain is set there too.
 
